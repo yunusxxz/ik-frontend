@@ -1,0 +1,4 @@
+/* global styles */
+
+/* Prevent layout shift on scrollbars */
+html, body, #root { scrollbar-gutter: stable both-edges; }

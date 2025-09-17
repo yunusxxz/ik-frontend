@@ -1,0 +1,1 @@
+Yardımcı fonksiyonlarınızı burada toplayın.

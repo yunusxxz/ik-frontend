@@ -1,0 +1,62 @@
+import * as React from "react";
+import { useParams, Link as RouterLink } from "react-router-dom";
+import { employeesService } from "../../services/employees";
+import { Box, Typography, Chip, Stack, Button } from "@mui/material";
+import NilCard from "../../components/common/NilCard";
+import InitialsAvatar from "../../components/common/InitialsAvatar";
+
+export default function EmployeeDetail() {
+  const { id } = useParams();
+  const [emp, setEmp] = React.useState(null);
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    (async () => {
+      setLoading(true);
+      try {
+        const data = await employeesService.getById(id);
+        setEmp(data);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [id]);
+
+  if (loading || !emp) return <Typography>Yükleniyor...</Typography>;
+
+  return (
+    <>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700 }}>Personel Detayı</Typography>
+        <Button component={RouterLink} to="/admin/employees" variant="outlined">Geri</Button>
+      </Stack>
+
+      <NilCard sx={{ p: 3 }}>
+        <Stack direction="row" spacing={3} alignItems="center">
+          <InitialsAvatar name={emp.name} size={64} />
+          <Box>
+            <Typography variant="h6" fontWeight={700}>{emp.name}</Typography>
+            <Stack direction="row" spacing={1} sx={{ mt: 0.5, flexWrap: "wrap" }}>
+              {[...(emp.title ? [emp.title] : []), ...(emp.tags||[])].map((t, i) => (
+                <Chip key={i} label={t} size="small" variant="outlined" />
+              ))}
+            </Stack>
+          </Box>
+        </Stack>
+
+        <Stack direction={{ xs: "column", md: "row" }} spacing={3} sx={{ mt: 3 }}>
+          <NilCard sx={{ flex: 1 }}>
+            <Typography variant="overline" color="text.secondary">İletişim</Typography>
+            <Typography>Telefon: {emp.phone}</Typography>
+            <Typography>E-posta: {emp.email}</Typography>
+          </NilCard>
+          <NilCard sx={{ flex: 1 }}>
+            <Typography variant="overline" color="text.secondary">Organizasyon</Typography>
+            <Typography>Departman: {emp.dept}</Typography>
+            <Typography>Lokasyon: {emp.city}{emp.district ? " / " + emp.district : ""}</Typography>
+          </NilCard>
+        </Stack>
+      </NilCard>
+    </>
+  );
+}
